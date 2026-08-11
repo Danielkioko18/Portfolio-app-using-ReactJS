@@ -291,10 +291,10 @@ const Home = () => {
                     <div className="overlay">
                       <Card.Title className="text-white">Rental Management System</Card.Title>
                       <Card.Text className="text-white">
-                        A rental management system for managing rental houses.
+                        A rental management system for managing rental rental houses.
                       </Card.Text>
                       <a 
-                        href="https://github.com/Danielkioko18/rental-system-in-django" 
+                        href="https://kiokopythonprojects.pythonanywhere.com/" 
                         target="_blank" 
                         rel="noopener noreferrer"
                         className="btn btn-warning mt-2"
