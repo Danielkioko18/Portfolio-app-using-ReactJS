@@ -5,7 +5,7 @@ import { HashLink as Links } from 'react-router-hash-link';
 
 const Header = () => {
   return (
-    <Navbar bg="primary" variant="dark" expand="lg" style={{position:'fixed', width: '100%', zIndex:'10'}}>
+    <Navbar fixed="top" bg="primary" variant="dark" expand="lg" style={{ width: '100%', zIndex: '10' }}>
       <Container>
         <Navbar.Brand as={Links} to="#home"> 
           <img src="profile.jpg" alt='logo' style={{height:'40px', width:'40px', border:'2px', borderRadius:'50px'}}/>

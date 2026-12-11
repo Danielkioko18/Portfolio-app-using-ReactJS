@@ -1,15 +1,14 @@
-import React, { useEffect,useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Container, Row, Col, Card } from 'react-bootstrap';
 import { FaFacebook,FaInstagram, FaLinkedin, FaWhatsapp,FaGithub } from "react-icons/fa";
 import AOS from 'aos'; // Import AOS
 import 'aos/dist/aos.css';// Import AOS styles
-import './Home.css'; // Import custom CSS if needed
-import emailjs from '@emailjs/browser';
+import './Home.css'; // Import custom CSS
 import Services from './Services';
 
 const Home = () => {
-
-  const form = useRef();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formStatus, setFormStatus] = useState('');
 
   // Initialize AOS when the component is mounted
   useEffect(() => {
@@ -19,28 +18,34 @@ const Home = () => {
     });
   }, []);
 
-  const sendEmail = (e) => {
-    e.preventDefault(); // Prevent page reload on form submit
+  const sendMessage = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setFormStatus('');
 
-    emailjs
-      .sendForm(
-        'service_j7fk2za', // Replace with your EmailJS service ID
-        'template_kujpjci', // Replace with your EmailJS template ID
-        form.current,
-        'C_ChvHnenqn69sdzC' // Replace with your EmailJS public key
-      )
-      .then(
-        (result) => {
-          alert('Message sent successfully!');
-          console.log(result.text);
-        },
-        (error) => {
-          alert('Failed to send the message. Please try again later.');
-          console.error(error.text);
-        }
-      );
+    const formData = new FormData(e.target);
+    formData.append('access_key', process.env.REACT_APP_WEB3FORMS_ACCESS_KEY);
+    formData.append('subject', `Portfolio message: ${formData.get('subject')}`);
 
-    e.target.reset(); // Reset the form fields after submission
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Unable to send the message.');
+      }
+
+      e.target.reset();
+      setFormStatus('Message sent successfully!');
+    } catch (error) {
+      console.error(error);
+      setFormStatus(error.message || 'Failed to send the message. Please try again later.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -339,25 +344,28 @@ const Home = () => {
               <div className="row">
                 <div className="col-md-6 mb-4">
                   <h4 className='text-primary'><u>Message Me</u></h4>
-                  <form ref={form} onSubmit={sendEmail}>
-                    <div class="form-group mb-3">
-                      <input type="email" class="form-control" id="" placeholder="Your Email" name="from_email" required />
+                  <form onSubmit={sendMessage}>
+                    <div className="form-group mb-3">
+                      <input type="email" className="form-control" placeholder="Your Email" name="email" required />
                     </div>
 
-                    <div class="form-group mb-3">
-                      <input type="Text" class="form-control" id="" placeholder="Your Name" name="from_name" required />
+                    <div className="form-group mb-3">
+                      <input type="text" className="form-control" placeholder="Your Name" name="name" required />
                     </div>
 
-                    <div class="form-group mb-3">
-                      <input type="Subject" class="form-control" id="" placeholder="Subject" name="subject" required />
+                    <div className="form-group mb-3">
+                      <input type="text" className="form-control" placeholder="Subject" name="subject" required />
                     </div>
                     
-                    <div class="form-group mb-3">
-                      <textarea class="form-control" id="Your Message" rows="3" placeholder="Your Message" name='message' required ></textarea>
+                    <div className="form-group mb-3">
+                      <textarea className="form-control" rows="3" placeholder="Your Message" name="message" required></textarea>
                     </div>
-                    <div class="form-group">
-                      <button className='btn btn-primary' type="submit">Send Message</button>
+                    <div className="form-group">
+                      <button className='btn btn-primary' type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? 'Sending...' : 'Send Message'}
+                      </button>
                     </div>
+                    {formStatus && <p className="mt-3" role="status">{formStatus}</p>}
                   </form>
                 </div>
                 <div className="col-md-6">
