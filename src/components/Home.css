@@ -1,11 +1,11 @@
 .home {
-    padding: 20px;
+    padding: 66px 20px 20px;
     width: 100%;
   }
   
 #home{
   width: 102%;
-  margin-top: 66px;
+  margin-top: 0;
 }  
 .home .card {
     margin-bottom: 20px;

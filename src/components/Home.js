@@ -23,8 +23,12 @@ const Home = () => {
     setIsSubmitting(true);
     setFormStatus('');
 
+    const accessKey =
+      process.env.REACT_APP_WEB3FORMS_ACCESS_KEY?.trim() ||
+      '8144e100-a4a4-4c25-bd36-62b5a01f0df9';
+
     const formData = new FormData(e.target);
-    formData.append('access_key', process.env.REACT_APP_WEB3FORMS_ACCESS_KEY);
+    formData.append('access_key', accessKey);
     formData.append('subject', `Portfolio message: ${formData.get('subject')}`);
 
     try {
